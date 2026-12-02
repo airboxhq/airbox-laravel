@@ -13,7 +13,7 @@ composer require airboxhq/airbox-laravel
 Laravel 11 or newer. The package registers itself. Put your key in `.env`:
 
 ```dotenv
-WHATSAPP_API_KEY=your-key
+AIRBOX_API_KEY=your-key
 ```
 
 ## Send a message
@@ -35,8 +35,8 @@ Or inject the client: `public function __construct(private \Airbox\Client $airbo
 
 ## Configuration
 
-`php artisan vendor:publish --tag=airbox-config` copies `config/airbox.php`, which reads `WHATSAPP_API_KEY` (or
-`AIRBOX_API_KEY`) and `AIRBOX_BASE_URL`.
+`php artisan vendor:publish --tag=airbox-config` copies `config/airbox.php`, which reads `AIRBOX_API_KEY` (or
+the older `WHATSAPP_API_KEY`) and `AIRBOX_BASE_URL`.
 
 ## Errors
 
