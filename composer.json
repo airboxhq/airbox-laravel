@@ -3,11 +3,19 @@
     "description": "Laravel integration for the Airbox API: WhatsApp and Instagram messages through one REST API.",
     "type": "library",
     "license": "MIT",
-    "keywords": ["airbox", "laravel", "whatsapp", "instagram", "messaging", "api", "sdk"],
+    "keywords": [
+        "airbox",
+        "laravel",
+        "whatsapp",
+        "instagram",
+        "messaging",
+        "api",
+        "sdk"
+    ],
     "homepage": "https://github.com/airboxhq/airbox-laravel",
     "require": {
         "php": "^8.2",
-        "airboxhq/airbox-php": "^0.1",
+        "airboxhq/airbox-php": "^0.2",
         "illuminate/support": "^11.0|^12.0|^13.0"
     },
     "autoload": {
@@ -25,5 +33,16 @@
             }
         }
     },
-    "minimum-stability": "stable"
+    "minimum-stability": "stable",
+    "require-dev": {
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Airbox\\Laravel\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
 }

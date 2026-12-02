@@ -4,12 +4,22 @@ declare(strict_types=1);
 
 namespace Airbox\Laravel\Facades;
 
+use Airbox\Channels;
 use Airbox\Client;
+use Airbox\Contacts;
+use Airbox\Media;
 use Airbox\Messages;
+use Airbox\Templates;
+use Airbox\Test;
 use Illuminate\Support\Facades\Facade;
 
 /**
- * @method static Messages messages()
+ * @method static Messages messages() `send`, `sendText`, `sendImage`, `sendVideo`, `sendAudio`, `sendVoice`, `get`
+ * @method static Templates templates() `list`, `send`
+ * @method static Media media() `upload`, `download`
+ * @method static Contacts contacts() `grantConsent`, `withdrawConsent`
+ * @method static Channels channels() `list`
+ * @method static Test test() `inbound`
  * @method static Client client()
  *
  * @see \Airbox\Laravel\Airbox
