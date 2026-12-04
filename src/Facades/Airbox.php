@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static Messages messages() `send`, `sendText`, `sendImage`, `sendVideo`, `sendAudio`, `sendVoice`, `get`
  * @method static Templates templates() `list`, `send`
  * @method static Media media() `upload`, `download`
- * @method static Contacts contacts() `grantConsent`, `withdrawConsent`
+ * @method static Contacts contacts() `list`, `get`, `listMessages`, `grantConsent`, `withdrawConsent`
  * @method static Channels channels() `list`
  * @method static Test test() `inbound`
  * @method static Client client()

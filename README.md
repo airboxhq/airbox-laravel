@@ -2,7 +2,7 @@
 
 WhatsApp and Instagram messages through one REST API, from Laravel.
 
-Version 0.2.0 covers the whole API: messages, templates, media, contacts, channels and the test endpoint.
+Version 0.3.0 covers the whole API: messages, templates, media, contacts, channels and the test endpoint.
 
 ## Install
 
@@ -68,9 +68,19 @@ $bytes = Airbox::media()->download($media['id']);
 ## Contacts
 
 ```php
+$page = Airbox::contacts()->list(['phone' => '+77011234567']);
+print_r($page['data']);
+
+$contact = Airbox::contacts()->get($page['data'][0]['id']);
+
+$conversation = Airbox::contacts()->listMessages($contact['id'], ['limit' => 50]);
+print_r(array_column($conversation['data'], 'direction'));
+
 Airbox::contacts()->grantConsent('+77011234567');
 Airbox::contacts()->withdrawConsent('+77011234567');
 ```
+
+`list` and `listMessages` return a page, `['data' => [...], 'has_more' => bool]`, newest first for messages. Pass the `id` of the last item as `after` to get the next page, and `limit` (1 to 100) to size it. Params you leave out are not sent.
 
 Record consent only when the customer really gave it.
 

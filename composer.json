@@ -15,7 +15,7 @@
     "homepage": "https://github.com/airboxhq/airbox-laravel",
     "require": {
         "php": "^8.2",
-        "airboxhq/airbox-php": "^0.2",
+        "airboxhq/airbox-php": "^0.3",
         "illuminate/support": "^11.0|^12.0|^13.0"
     },
     "autoload": {

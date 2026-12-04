@@ -31,7 +31,7 @@ final class AirboxTest extends TestCase
         $client = $this->app->make(Client::class);
 
         $this->assertSame($client, $this->app->make(Client::class));
-        $this->assertSame('0.2.0', Client::VERSION);
+        $this->assertSame('0.3.0', Client::VERSION);
     }
 
     public function test_each_accessor_returns_the_clients_resource(): void
@@ -45,6 +45,16 @@ final class AirboxTest extends TestCase
         $this->assertSame($client->contacts, $airbox->contacts());
         $this->assertSame($client->channels, $airbox->channels());
         $this->assertSame($client->test, $airbox->test());
+    }
+
+    public function test_the_contacts_resource_has_the_list_get_and_conversation_calls(): void
+    {
+        $contacts = AirboxFacade::contacts();
+
+        $this->assertSame($this->app->make(Client::class)->contacts, $contacts);
+        $this->assertTrue(is_callable([$contacts, 'list']));
+        $this->assertTrue(is_callable([$contacts, 'get']));
+        $this->assertTrue(is_callable([$contacts, 'listMessages']));
     }
 
     public function test_the_facade_reaches_the_same_resources(): void

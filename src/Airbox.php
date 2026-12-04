@@ -47,7 +47,7 @@ final class Airbox
     }
 
     /**
-     * Contacts: record that a customer gave or took back consent.
+     * Contacts: look customers up, read a conversation, and record that a customer gave or took back consent.
      */
     public function contacts(): Contacts
     {
