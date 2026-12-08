@@ -7,13 +7,15 @@ namespace Airbox\Laravel;
 use Airbox\Client;
 use Airbox\Laravel\Http\Controllers\WebhookController;
 use Airbox\Laravel\Http\Middleware\VerifyWebhookSignature;
+use Airbox\Laravel\Notifications\AirboxChannel;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 /**
  * Makes one Airbox client from `config/airbox.php`, read from `.env`, for the app to resolve or reach by the facade.
- * It also registers the webhook route.
+ * It also registers the webhook route and the `airbox` notification channel.
  */
 final class AirboxServiceProvider extends ServiceProvider
 {
@@ -32,6 +34,7 @@ final class AirboxServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerWebhookRoute();
+        $this->registerNotificationChannel();
 
         if ($this->app->runningInConsole()) {
             $this->publishes([__DIR__.'/../config/airbox.php' => $this->app->configPath('airbox.php')], 'airbox-config');
@@ -52,5 +55,19 @@ final class AirboxServiceProvider extends ServiceProvider
         Route::post($path, WebhookController::class)
             ->middleware(VerifyWebhookSignature::class)
             ->name('airbox.webhook');
+    }
+
+    /**
+     * Lets `via()` return `'airbox'`.
+     */
+    private function registerNotificationChannel(): void
+    {
+        if (! class_exists(ChannelManager::class)) {
+            return;
+        }
+
+        $this->app->afterResolving(ChannelManager::class, function (ChannelManager $manager): void {
+            $manager->extend('airbox', fn (Application $app): AirboxChannel => $app->make(AirboxChannel::class));
+        });
     }
 }
