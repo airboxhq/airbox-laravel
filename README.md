@@ -4,7 +4,7 @@ Send WhatsApp and Instagram messages with [Airbox](https://airbox.kz/en) from La
 
 The [docs](https://airbox.kz/en/docs) cover every call, and [llms-full.txt](https://airbox.kz/llms-full.txt) gives a coding agent the whole API in one file.
 
-Version 0.3.4 covers the whole API: messages, templates, media, contacts, channels and the test endpoint.
+Version 0.4.0 covers the whole API: messages, templates, media, contacts, channels and the test endpoint. It also receives webhooks as Laravel events and sends through a notification channel.
 
 ## Install
 
@@ -104,10 +104,106 @@ Airbox::test()->inbound([
 
 Only a test key may call it. A live key gets the `test_key_required` error.
 
+## Receive webhooks
+
+The package registers `POST /airbox/webhook`, named `airbox.webhook`. It sits outside the `web` group, so there is no session and no CSRF token. Put the signing secret of your webhook in `.env`:
+
+```dotenv
+AIRBOX_WEBHOOK_SECRET=whsec_...
+```
+
+Then set this address on the Webhook page of the Airbox area: `https://your-app.test/airbox/webhook`.
+
+Every event is checked against its Standard Webhooks signature before your code runs. A bad signature, a missing header or a timestamp more than 300 seconds off gets a 400. With no `AIRBOX_WEBHOOK_SECRET` the route throws an exception that names it, and never accepts unsigned events.
+
+Each event fires `Airbox\Laravel\Events\WebhookReceived`, plus one typed event:
+
+| Type | Event |
+| -- | -- |
+| `message.received` | `Airbox\Laravel\Events\MessageReceived` |
+| `message.status` | `Airbox\Laravel\Events\MessageStatusUpdated` |
+| `message.refused` | `Airbox\Laravel\Events\MessageRefused` |
+| `channel.updated` | `Airbox\Laravel\Events\ChannelUpdated` |
+
+Other types, such as `webhook.test`, fire only `WebhookReceived`. Each event has `type`, `workspace` (`id` and `name`), `data` and `payload`, the whole body.
+
+```php
+use Airbox\Laravel\Events\MessageReceived;
+use Airbox\Laravel\Facades\Airbox;
+
+final class ReplyToCustomer
+{
+    public function handle(MessageReceived $event): void
+    {
+        Airbox::messages()->sendText([
+            'to' => $event->data['from'],
+            'body' => 'Thanks, we will answer soon.',
+        ]);
+    }
+}
+```
+
+Laravel finds a listener by its `handle(MessageReceived $event)` type. Add `implements ShouldQueue` to run it on a queue. The webhook answers 200 at once.
+
+`AIRBOX_WEBHOOK_PATH` changes the path, and an empty value turns the route off. `tolerance` in `config/airbox.php` sets the allowed seconds.
+
+## Notifications
+
+Return `'airbox'` from `via()` and write `toAirbox()`:
+
+```php
+use Airbox\Laravel\Notifications\AirboxMessage;
+use Illuminate\Notifications\Notification;
+
+final class OrderShipped extends Notification
+{
+    public function via(object $notifiable): array
+    {
+        return ['airbox'];
+    }
+
+    public function toAirbox(object $notifiable): AirboxMessage
+    {
+        return AirboxMessage::template('order_ready', 'ru', ['1042']);
+    }
+}
+```
+
+The recipient comes from `routeNotificationForAirbox()` on your notifiable:
+
+```php
+public function routeNotificationForAirbox(Notification $notification): string
+{
+    return $this->phone;
+}
+```
+
+Or send on demand:
+
+```php
+use Illuminate\Support\Facades\Notification;
+
+Notification::route('airbox', '+77011234567')->notify(new OrderShipped);
+```
+
+`AirboxMessage` builds the message:
+
+```php
+AirboxMessage::text('Your order is ready');
+AirboxMessage::template('order_ready', 'ru', ['1042']);
+AirboxMessage::image('https://example.com/order.jpg', 'Order 1042');
+
+AirboxMessage::text('Hi')->to('+77011234567')->channel('whatsapp')->idempotencyKey('order-1042');
+```
+
+A text or an image goes on `auto`, the channel the customer last wrote on. A template goes on `whatsapp`. `toAirbox()` may also return a plain string, sent as text. `to()` beats the route. With no recipient nothing is sent.
+
+Without an `idempotencyKey`, the notification's id is the key, so a retried queued notification never sends twice. A refusal throws `Airbox\AirboxException`.
+
 ## Configuration
 
 `php artisan vendor:publish --tag=airbox-config` copies `config/airbox.php`, which reads `AIRBOX_API_KEY` (or
-the older `WHATSAPP_API_KEY`) and `AIRBOX_BASE_URL`.
+the older `WHATSAPP_API_KEY`), `AIRBOX_BASE_URL`, `AIRBOX_WEBHOOK_SECRET` and `AIRBOX_WEBHOOK_PATH`.
 
 ## Errors
 
