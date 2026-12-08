@@ -31,7 +31,7 @@ final class AirboxTest extends TestCase
         $client = $this->app->make(Client::class);
 
         $this->assertSame($client, $this->app->make(Client::class));
-        $this->assertSame('0.3.2', Client::VERSION);
+        $this->assertSame('0.3.3', Client::VERSION);
     }
 
     public function test_each_accessor_returns_the_clients_resource(): void
