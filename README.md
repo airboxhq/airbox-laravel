@@ -1,8 +1,8 @@
 # Airbox for Laravel
 
-Send WhatsApp and Instagram messages with [Airbox](https://airbox.kz/en) from Laravel: one REST API for both.
+Send WhatsApp and Instagram messages with [Airbox](https://airboxhq.dev) from Laravel: one REST API for both.
 
-The [docs](https://airbox.kz/en/docs) cover every call, and [llms-full.txt](https://airbox.kz/llms-full.txt) gives a coding agent the whole API in one file.
+The [docs](https://airboxhq.dev/docs) cover every call, and [llms-full.txt](https://airboxhq.dev/llms-full.txt) gives a coding agent the whole API in one file.
 
 Version 0.4.0 covers the whole API: messages, templates, media, contacts, channels and the test endpoint. It also receives webhooks as Laravel events and sends through a notification channel.
 
@@ -198,7 +198,7 @@ AirboxMessage::text('Hi')->to('+77011234567')->channel('whatsapp')->idempotencyK
 
 A text or an image goes on `auto`, the channel the customer last wrote on. A template goes on `whatsapp`. `toAirbox()` may also return a plain string, sent as text. `to()` beats the route. With no recipient nothing is sent.
 
-Without an `idempotencyKey`, the notification's id is the key, so a retried queued notification never sends twice. A refusal throws `Airbox\AirboxException`.
+Without an `idempotencyKey`, the notification's id is the key, so a queued notification retried within 24 hours never sends twice. A refusal throws `Airbox\AirboxException`.
 
 ## Configuration
 

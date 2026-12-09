@@ -80,7 +80,7 @@ final class AirboxMessage
     }
 
     /**
-     * The same key never sends twice. Without one, the notification's id is used.
+     * The same key within 24 hours never sends twice. Without one, the notification's id is used.
      */
     public function idempotencyKey(string $key): self
     {
