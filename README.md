@@ -4,7 +4,7 @@ Send WhatsApp and Instagram messages with [Airbox](https://airboxhq.dev) from La
 
 The [docs](https://airboxhq.dev/docs) cover every call, and [llms-full.txt](https://airboxhq.dev/llms-full.txt) gives a coding agent the whole API in one file.
 
-Version 0.5.0 covers the whole API: messages, templates, media, contacts, channels and the test endpoint. It also receives webhooks as Laravel events and sends through a notification channel. It builds on the PHP SDK 0.4, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
+Version 0.6.0 covers the whole API: messages, templates, media, contacts, channels and the test endpoint. It also receives webhooks as Laravel events and sends through a notification channel. It builds on the PHP SDK 0.5, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
 
 ## Install
 
@@ -41,7 +41,7 @@ $message = Airbox::messages()->sendText(
 $status = Airbox::messages()->get($message['id'])['status'];
 ```
 
-`sendText` answers on the channel the customer last wrote on. Pass `'channel' => 'whatsapp'` to choose one. `sendImage`, `sendVideo`, `sendAudio` and `sendVoice` take a `url` or a `mediaId`. `send` takes the whole body of `POST /messages`.
+`sendText` answers on the channel the customer last wrote on. Pass `'channel' => 'whatsapp'` to choose one. `sendImage`, `sendVideo`, `sendAudio`, `sendVoice` and `sendDocument` take a `url` or a `mediaId`. `sendButtons`, `sendList` and `sendLocation` send reply buttons, a list to choose from and a point on the map, and a tap or a choice comes back in `MessageReceived` as `button_reply` or `list_reply`. `send` takes the whole body of `POST /messages`.
 
 ## Templates
 
@@ -192,11 +192,14 @@ Notification::route('airbox', '+77011234567')->notify(new OrderShipped);
 AirboxMessage::text('Your order is ready');
 AirboxMessage::template('order_ready', 'ru', ['1042']);
 AirboxMessage::image('https://example.com/order.jpg', 'Order 1042');
+AirboxMessage::document('https://example.com/1042.pdf', 'invoice-1042.pdf');
+AirboxMessage::buttons('When will you pick it up?', [['id' => 'today', 'title' => 'Today'], ['id' => 'tomorrow', 'title' => 'Tomorrow']]);
+AirboxMessage::location(43.238949, 76.889709, 'Pickup point');
 
 AirboxMessage::text('Hi')->to('+77011234567')->channel('whatsapp')->idempotencyKey('order-1042');
 ```
 
-A text or an image goes on `auto`, the channel the customer last wrote on. A template goes on `whatsapp`. `toAirbox()` may also return a plain string, sent as text. `to()` beats the route. With no recipient nothing is sent.
+A text, a file or buttons go on `auto`, the channel the customer last wrote on. A template, a list and a location go on `whatsapp`, the only channel that takes them. `video()`, `audio()`, `voice()` and `list()` build the rest. `toAirbox()` may also return a plain string, sent as text. `to()` beats the route. With no recipient nothing is sent.
 
 Without an `idempotencyKey`, the notification's id is the key, so a queued notification retried within 24 hours never sends twice. A refusal throws `Airbox\AirboxException`.
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Airbox\Laravel\Notifications;
 
 /**
- * One message for a notification to send: a text, a template or an image, built fluently.
+ * One message for a notification to send: a text, a template, a file, buttons, a list or a location, built fluently.
  */
 final class AirboxMessage
 {
@@ -60,6 +60,66 @@ final class AirboxMessage
     }
 
     /**
+     * A video by its public URL, with an optional caption.
+     */
+    public static function video(string $url, ?string $caption = null): self
+    {
+        return new self(['type' => 'video', 'video' => self::given(['url' => $url, 'caption' => $caption])], 'auto');
+    }
+
+    /**
+     * An audio file by its public URL.
+     */
+    public static function audio(string $url): self
+    {
+        return new self(['type' => 'audio', 'audio' => ['url' => $url]], 'auto');
+    }
+
+    /**
+     * A voice note by the public URL of an `.ogg` or `.opus` file.
+     */
+    public static function voice(string $url): self
+    {
+        return new self(['type' => 'voice', 'voice' => ['url' => $url]], 'auto');
+    }
+
+    /**
+     * A document by its public URL, with the name the customer sees and an optional caption.
+     */
+    public static function document(string $url, ?string $filename = null, ?string $caption = null): self
+    {
+        return new self(['type' => 'document', 'document' => self::given(['url' => $url, 'filename' => $filename, 'caption' => $caption])], 'auto');
+    }
+
+    /**
+     * A text with up to 3 reply buttons. A tap comes back as `button_reply` in `MessageReceived`.
+     *
+     * @param  list<array{id: string, title: string}>  $options
+     */
+    public static function buttons(string $body, array $options, ?string $header = null, ?string $footer = null): self
+    {
+        return new self(['type' => 'buttons', 'buttons' => self::given(['header' => $header, 'body' => $body, 'footer' => $footer, 'options' => $options])], 'auto');
+    }
+
+    /**
+     * A list that opens from its button, in sections of rows, up to 10 rows in all. WhatsApp only.
+     *
+     * @param  list<array{title: string, rows: list<array{id: string, title: string, description?: string}>}>  $sections
+     */
+    public static function list(string $body, string $button, array $sections, ?string $header = null, ?string $footer = null): self
+    {
+        return new self(['type' => 'list', 'list' => self::given(['header' => $header, 'body' => $body, 'footer' => $footer, 'button' => $button, 'sections' => $sections])], 'whatsapp');
+    }
+
+    /**
+     * A point on the map, with an optional name and address. WhatsApp only.
+     */
+    public static function location(float $latitude, float $longitude, ?string $name = null, ?string $address = null): self
+    {
+        return new self(['type' => 'location', 'location' => self::given(['latitude' => $latitude, 'longitude' => $longitude, 'name' => $name, 'address' => $address])], 'whatsapp');
+    }
+
+    /**
      * The recipient's phone number, such as `+77011234567`. Without it the notifiable's `airbox` route is used.
      */
     public function to(string $to): self
@@ -97,6 +157,15 @@ final class AirboxMessage
     public function key(): ?string
     {
         return $this->idempotencyKey;
+    }
+
+    /**
+     * @param  array<string, mixed>  $part
+     * @return array<string, mixed>
+     */
+    private static function given(array $part): array
+    {
+        return array_filter($part, static fn (mixed $value): bool => $value !== null);
     }
 
     /**

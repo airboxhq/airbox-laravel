@@ -14,7 +14,7 @@ use Airbox\Test;
 use Illuminate\Support\Facades\Facade;
 
 /**
- * @method static Messages messages() `send`, `sendText`, `sendImage`, `sendVideo`, `sendAudio`, `sendVoice`, `get`
+ * @method static Messages messages() `send`, `sendText`, `sendImage`, `sendVideo`, `sendAudio`, `sendVoice`, `sendDocument`, `sendButtons`, `sendList`, `sendLocation`, `get`
  * @method static Templates templates() `list`, `send`
  * @method static Media media() `upload`, `download`
  * @method static Contacts contacts() `list`, `get`, `listMessages`, `grantConsent`, `withdrawConsent`

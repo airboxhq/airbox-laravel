@@ -135,6 +135,28 @@ final class NotificationTest extends TestCase
         ], $this->sent()[0]['body']);
     }
 
+    public function test_a_document_buttons_a_list_and_a_location_leave_out_what_is_not_given(): void
+    {
+        $options = [['id' => 'pickup-today', 'title' => 'Today'], ['id' => 'pickup-tomorrow', 'title' => 'Tomorrow']];
+        $sections = [['title' => 'Today', 'rows' => [['id' => 'today-18', 'title' => '18:00 to 20:00']]]];
+
+        foreach ([
+            AirboxMessage::document('https://example.com/1042.pdf', 'invoice-1042.pdf'),
+            AirboxMessage::buttons('When?', $options, footer: 'Shop'),
+            AirboxMessage::list('When?', 'Pick a time', $sections),
+            AirboxMessage::location(43.238949, 76.889709, 'Pickup point'),
+            AirboxMessage::voice('https://example.com/hello.ogg'),
+        ] as $message) {
+            $this->customer()->notify($this->notification($message));
+        }
+
+        $this->assertSame(['type' => 'document', 'document' => ['url' => 'https://example.com/1042.pdf', 'filename' => 'invoice-1042.pdf']], array_slice($this->sent()[0]['body'], 2));
+        $this->assertSame(['auto', ['body' => 'When?', 'footer' => 'Shop', 'options' => $options]], [$this->sent()[1]['body']['channel'], $this->sent()[1]['body']['buttons']]);
+        $this->assertSame(['whatsapp', ['body' => 'When?', 'button' => 'Pick a time', 'sections' => $sections]], [$this->sent()[2]['body']['channel'], $this->sent()[2]['body']['list']]);
+        $this->assertSame(['latitude' => 43.238949, 'longitude' => 76.889709, 'name' => 'Pickup point'], $this->sent()[3]['body']['location']);
+        $this->assertSame(['url' => 'https://example.com/hello.ogg'], $this->sent()[4]['body']['voice']);
+    }
+
     public function test_the_channel_can_be_chosen(): void
     {
         $this->customer()->notify($this->notification(AirboxMessage::text('Hi')->channel('instagram')));
