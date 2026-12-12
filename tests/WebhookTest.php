@@ -74,6 +74,7 @@ final class WebhookTest extends TestCase
     {
         return [
             'type' => $type,
+            'mode' => 'live',
             'timestamp' => '2026-12-08T10:00:00Z',
             'workspace' => ['id' => 'ws_1', 'name' => 'Shop'],
             'data' => ['id' => 'msg_1', 'from' => '+77011234567'],
@@ -189,6 +190,7 @@ final class WebhookTest extends TestCase
 
         foreach ([WebhookReceived::class, $class] as $expected) {
             Event::assertDispatched($expected, fn ($event): bool => $event->type === $type
+                && $event->mode === 'live'
                 && $event->workspace === ['id' => 'ws_1', 'name' => 'Shop']
                 && $event->data === ['id' => 'msg_1', 'from' => '+77011234567']
                 && $event->payload === $payload);
@@ -212,9 +214,11 @@ final class WebhookTest extends TestCase
     {
         Event::fake();
         $payload = $this->event('webhook.test');
+        unset($payload['mode']);
 
         $this->deliver($payload, $this->signed($payload))->assertOk();
 
+        Event::assertDispatched(WebhookReceived::class, fn (WebhookReceived $event): bool => $event->mode === null);
         Event::assertDispatched(WebhookReceived::class, 1);
         Event::assertNotDispatched(MessageReceived::class);
         Event::assertNotDispatched(MessageStatusUpdated::class);

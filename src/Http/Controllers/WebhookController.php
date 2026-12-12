@@ -35,16 +35,17 @@ final class WebhookController
         }
 
         $type = $payload['type'];
+        $mode = is_string($payload['mode'] ?? null) ? $payload['mode'] : null;
         $workspace = is_array($payload['workspace'] ?? null) ? $payload['workspace'] : [];
         $data = is_array($payload['data'] ?? null) ? $payload['data'] : [];
 
-        $events->dispatch(new WebhookReceived($type, $workspace, $data, $payload));
+        $events->dispatch(new WebhookReceived($type, $workspace, $data, $payload, $mode));
 
         if (isset(self::TYPED[$type])) {
             $class = self::TYPED[$type];
 
             /** @var WebhookEvent $event */
-            $event = new $class($type, $workspace, $data, $payload);
+            $event = new $class($type, $workspace, $data, $payload, $mode);
             $events->dispatch($event);
         }
 

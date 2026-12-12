@@ -4,7 +4,7 @@ Send WhatsApp and Instagram messages with [Airbox](https://airboxhq.dev) from La
 
 The [docs](https://airboxhq.dev/docs) cover the API, [this SDK's page](https://airboxhq.dev/docs/sdks/laravel) shows every call in it with its endpoint, and [llms-full.txt](https://airboxhq.dev/llms-full.txt) gives a coding agent the whole API in one file.
 
-Version 0.6.0 covers the whole API: messages, templates, media, contacts, channels and the test endpoint. It also receives webhooks as Laravel events and sends through a notification channel. It builds on the PHP SDK 0.5, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
+Version 0.7.0 covers the whole API: messages, templates, media, contacts, channels and the test endpoint. It also receives webhooks as Laravel events, each saying test or live, and sends through a notification channel. It builds on the PHP SDK 0.6, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
 
 ## Install
 
@@ -125,7 +125,7 @@ Each event fires `Airbox\Laravel\Events\WebhookReceived`, plus one typed event:
 | `message.refused` | `Airbox\Laravel\Events\MessageRefused` |
 | `channel.updated` | `Airbox\Laravel\Events\ChannelUpdated` |
 
-Other types, such as `webhook.test`, fire only `WebhookReceived`. Each event has `type`, `workspace` (`id` and `name`), `data` and `payload`, the whole body.
+Other types, such as `webhook.test`, fire only `WebhookReceived`. Each event has `type`, `mode`, `workspace` (`id` and `name`), `data` and `payload`, the whole body. `mode` is `test` for the simulator and the test event, `live` for real channels, so one address can hear both. It is `null` on events sent before 12 December 2026.
 
 ```php
 use Airbox\Laravel\Events\MessageReceived;
