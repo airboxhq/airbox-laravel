@@ -147,6 +147,12 @@ Laravel finds a listener by its `handle(MessageReceived $event)` type. Add `impl
 
 `AIRBOX_WEBHOOK_PATH` changes the path, and an empty value turns the route off. `tolerance` in `config/airbox.php` sets the allowed seconds.
 
+To try a receiver on your computer, the [Airbox CLI](https://github.com/airboxhq/cli) forwards your workspace's test events to it, signed as Airbox signs them. It takes a test key from `AIRBOX_API_KEY` and saves the listen secret as `AIRBOX_WEBHOOK_SECRET` in `.env`:
+
+```bash
+npx -y @airboxhq/cli webhooks listen --forward-to http://localhost:8000/airbox/webhook
+```
+
 ## Notifications
 
 Return `'airbox'` from `via()` and write `toAirbox()`:
