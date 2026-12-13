@@ -15,7 +15,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Turns a verified webhook call into Laravel events and answers 200 with an empty body.
+ * Turns a verified webhook call into Laravel events, each with the call's `webhook-id`, and answers 200 with an empty
+ * body once the listeners that are not queued have run. It skips no repeats: a retry carries the same id.
  */
 final class WebhookController
 {
@@ -38,14 +39,15 @@ final class WebhookController
         $mode = is_string($payload['mode'] ?? null) ? $payload['mode'] : null;
         $workspace = is_array($payload['workspace'] ?? null) ? $payload['workspace'] : [];
         $data = is_array($payload['data'] ?? null) ? $payload['data'] : [];
+        $id = (string) $request->header('webhook-id', '');
 
-        $events->dispatch(new WebhookReceived($type, $workspace, $data, $payload, $mode));
+        $events->dispatch(new WebhookReceived($type, $workspace, $data, $payload, $mode, $id));
 
         if (isset(self::TYPED[$type])) {
             $class = self::TYPED[$type];
 
             /** @var WebhookEvent $event */
-            $event = new $class($type, $workspace, $data, $payload, $mode);
+            $event = new $class($type, $workspace, $data, $payload, $mode, $id);
             $events->dispatch($event);
         }
 

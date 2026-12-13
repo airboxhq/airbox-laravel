@@ -4,7 +4,7 @@ Send WhatsApp and Instagram messages with [Airbox](https://airboxhq.dev) from La
 
 The [docs](https://airboxhq.dev/docs) cover the API, [this SDK's page](https://airboxhq.dev/docs/sdks/laravel) shows every call in it with its endpoint, and [llms-full.txt](https://airboxhq.dev/llms-full.txt) gives a coding agent the whole API in one file.
 
-Version 0.7.0 covers the whole API: messages, templates, media, contacts, channels and the test endpoint. It also receives webhooks as Laravel events, each saying test or live, and sends through a notification channel. It builds on the PHP SDK 0.6, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
+Version 0.8.0 covers the whole API: messages, templates, media, contacts, channels and the test endpoint. It also receives webhooks as Laravel events, each saying test or live and carrying its id, and sends through a notification channel. It builds on the PHP SDK 0.7, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
 
 ## Install
 
@@ -125,7 +125,7 @@ Each event fires `Airbox\Laravel\Events\WebhookReceived`, plus one typed event:
 | `message.refused` | `Airbox\Laravel\Events\MessageRefused` |
 | `channel.updated` | `Airbox\Laravel\Events\ChannelUpdated` |
 
-Other types, such as `webhook.test`, fire only `WebhookReceived`. Each event has `type`, `mode`, `workspace` (`id` and `name`), `data` and `payload`, the whole body. `mode` is `test` for the simulator and the test event, `live` for real channels, so one address can hear both. It is `null` on events sent before 12 December 2026.
+Other types, such as `webhook.test`, fire only `WebhookReceived`. Each event has `id`, `type`, `mode`, `workspace` (`id` and `name`), `data` and `payload`, the whole body. `id` is the `webhook-id` header, the same on every retry, so a queued listener can skip an id it has handled. `mode` is `test` for the simulator and the test event, `live` for real channels, so one address can hear both. It is `null` on events sent before 12 December 2026.
 
 ```php
 use Airbox\Laravel\Events\MessageReceived;
@@ -143,7 +143,7 @@ final class ReplyToCustomer
 }
 ```
 
-Laravel finds a listener by its `handle(MessageReceived $event)` type. Add `implements ShouldQueue` to run it on a queue. The webhook answers 200 at once.
+Laravel finds a listener by its `handle(MessageReceived $event)` type. The route answers 200 with an empty body once the listeners that are not queued have run, so add `implements ShouldQueue` to run slow work on a queue. It skips no repeats: Airbox sends an event again after a failure or a timeout, with the same `id`, so skip an id you have handled.
 
 `AIRBOX_WEBHOOK_PATH` changes the path, and an empty value turns the route off. `tolerance` in `config/airbox.php` sets the allowed seconds.
 

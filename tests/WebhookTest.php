@@ -186,10 +186,13 @@ final class WebhookTest extends TestCase
         Event::fake();
         $payload = $this->event($type);
 
-        $this->deliver($payload, $this->signed($payload))->assertOk();
+        $headers = $this->signed($payload);
+
+        $this->deliver($payload, $headers)->assertOk();
 
         foreach ([WebhookReceived::class, $class] as $expected) {
             Event::assertDispatched($expected, fn ($event): bool => $event->type === $type
+                && $event->id === $headers['webhook-id']
                 && $event->mode === 'live'
                 && $event->workspace === ['id' => 'ws_1', 'name' => 'Shop']
                 && $event->data === ['id' => 'msg_1', 'from' => '+77011234567']
