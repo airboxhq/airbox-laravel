@@ -171,6 +171,13 @@ final class NotificationTest extends TestCase
         $this->assertSame('+77019998877', $this->sent()[0]['body']['to']);
     }
 
+    public function test_on_demand_routing_sends_to_a_whatsapp_user_id(): void
+    {
+        NotificationFacade::route('airbox', 'KZ.13491208655302741918')->notify($this->notification(AirboxMessage::text('Hi')));
+
+        $this->assertSame('KZ.13491208655302741918', $this->sent()[0]['body']['to']);
+    }
+
     public function test_the_class_name_works_in_via_as_well_as_the_driver_name(): void
     {
         $this->customer()->notify($this->notification(AirboxMessage::text('Hi'), AirboxChannel::class));

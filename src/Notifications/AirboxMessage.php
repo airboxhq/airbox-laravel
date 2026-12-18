@@ -120,7 +120,8 @@ final class AirboxMessage
     }
 
     /**
-     * The recipient's phone number, such as `+77011234567`. Without it the notifiable's `airbox` route is used.
+     * The recipient: a phone number such as `+77011234567`, the `user_id` of a WhatsApp customer with no number, or an
+     * Instagram address. Without it the notifiable's `airbox` route is used.
      */
     public function to(string $to): self
     {

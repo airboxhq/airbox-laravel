@@ -4,7 +4,7 @@ Send WhatsApp and Instagram messages with [Airbox](https://airboxhq.dev) from La
 
 The [docs](https://airboxhq.dev/docs) cover the API, [this SDK's page](https://airboxhq.dev/docs/sdks/laravel) shows every call in it with its endpoint, and [llms-full.txt](https://airboxhq.dev/llms-full.txt) gives a coding agent the whole API in one file.
 
-Version 0.8.0 covers the whole API: messages, templates, media, contacts, channels and the test endpoint. It also receives webhooks as Laravel events, each saying test or live and carrying its id, and sends through a notification channel. It builds on the PHP SDK 0.7, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
+Version 0.9.0 covers the whole API: messages, templates, media, contacts, channels and the test endpoint. It also receives webhooks as Laravel events, each saying test or live and carrying its id, and sends through a notification channel. A WhatsApp customer who shares no phone number is reached by their `user_id`. It builds on the PHP SDK 0.8, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
 
 ## Install
 
@@ -136,12 +136,14 @@ final class ReplyToCustomer
     public function handle(MessageReceived $event): void
     {
         Airbox::messages()->sendText([
-            'to' => $event->data['from'],
+            'to' => $event->data['from'] ?? $event->data['user_id'],
             'body' => 'Thanks, we will answer soon.',
         ]);
     }
 }
 ```
+
+A WhatsApp customer who shared no phone number arrives with `data['from']` set to `null`, a `data['user_id']` such as `KZ.13491208655302741918` and maybe a `data['username']`, so answer to the `user_id` as above.
 
 Laravel finds a listener by its `handle(MessageReceived $event)` type. The route answers 200 with an empty body once the listeners that are not queued have run, so add `implements ShouldQueue` to run slow work on a queue. It skips no repeats: Airbox sends an event again after a failure or a timeout, with the same `id`, so skip an id you have handled.
 
@@ -183,6 +185,8 @@ public function routeNotificationForAirbox(Notification $notification): string
     return $this->phone;
 }
 ```
+
+The route is a phone number, the `user_id` of a WhatsApp customer with no number, or an Instagram address.
 
 Or send on demand:
 
