@@ -6,6 +6,8 @@ namespace Airbox\Laravel\Tests;
 
 use Airbox\Laravel\AirboxServiceProvider;
 use Airbox\Laravel\Events\ChannelUpdated;
+use Airbox\Laravel\Events\MessageEdited;
+use Airbox\Laravel\Events\MessageReaction;
 use Airbox\Laravel\Events\MessageReceived;
 use Airbox\Laravel\Events\MessageRefused;
 use Airbox\Laravel\Events\MessageStatusUpdated;
@@ -207,6 +209,8 @@ final class WebhookTest extends TestCase
     {
         return [
             'received' => ['message.received', MessageReceived::class],
+            'reaction' => ['message.reaction', MessageReaction::class],
+            'edited' => ['message.edited', MessageEdited::class],
             'status' => ['message.status', MessageStatusUpdated::class],
             'refused' => ['message.refused', MessageRefused::class],
             'channel' => ['channel.updated', ChannelUpdated::class],
@@ -224,6 +228,8 @@ final class WebhookTest extends TestCase
         Event::assertDispatched(WebhookReceived::class, fn (WebhookReceived $event): bool => $event->mode === null);
         Event::assertDispatched(WebhookReceived::class, 1);
         Event::assertNotDispatched(MessageReceived::class);
+        Event::assertNotDispatched(MessageReaction::class);
+        Event::assertNotDispatched(MessageEdited::class);
         Event::assertNotDispatched(MessageStatusUpdated::class);
         Event::assertNotDispatched(MessageRefused::class);
         Event::assertNotDispatched(ChannelUpdated::class);

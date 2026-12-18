@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Airbox\Laravel\Http\Controllers;
 
 use Airbox\Laravel\Events\ChannelUpdated;
+use Airbox\Laravel\Events\MessageEdited;
+use Airbox\Laravel\Events\MessageReaction;
 use Airbox\Laravel\Events\MessageReceived;
 use Airbox\Laravel\Events\MessageRefused;
 use Airbox\Laravel\Events\MessageStatusUpdated;
@@ -22,6 +24,8 @@ final class WebhookController
 {
     private const TYPED = [
         'message.received' => MessageReceived::class,
+        'message.reaction' => MessageReaction::class,
+        'message.edited' => MessageEdited::class,
         'message.status' => MessageStatusUpdated::class,
         'message.refused' => MessageRefused::class,
         'channel.updated' => ChannelUpdated::class,

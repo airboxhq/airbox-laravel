@@ -4,7 +4,7 @@ Send WhatsApp and Instagram messages with [Airbox](https://airboxhq.dev) from La
 
 The [docs](https://airboxhq.dev/docs) cover the API, [this SDK's page](https://airboxhq.dev/docs/sdks/laravel) shows every call in it with its endpoint, and [llms-full.txt](https://airboxhq.dev/llms-full.txt) gives a coding agent the whole API in one file.
 
-Version 0.9.0 covers the whole API: messages, templates, media, contacts, channels and the test endpoint. It also receives webhooks as Laravel events, each saying test or live and carrying its id, and sends through a notification channel. A WhatsApp customer who shares no phone number is reached by their `user_id`. It builds on the PHP SDK 0.8, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
+Version 0.10.0 covers the whole API: messages, templates, media, contacts, channels and the test endpoint. It also receives webhooks as Laravel events, each saying test or live and carrying its id, and sends through a notification channel. A WhatsApp customer who shares no phone number is reached by their `user_id`, and a reaction, an edit and a reply to a story each come as their own event or field. It builds on the PHP SDK 0.9, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
 
 ## Install
 
@@ -121,6 +121,8 @@ Each event fires `Airbox\Laravel\Events\WebhookReceived`, plus one typed event:
 | Type | Event |
 | -- | -- |
 | `message.received` | `Airbox\Laravel\Events\MessageReceived` |
+| `message.reaction` | `Airbox\Laravel\Events\MessageReaction` |
+| `message.edited` | `Airbox\Laravel\Events\MessageEdited` |
 | `message.status` | `Airbox\Laravel\Events\MessageStatusUpdated` |
 | `message.refused` | `Airbox\Laravel\Events\MessageRefused` |
 | `channel.updated` | `Airbox\Laravel\Events\ChannelUpdated` |
@@ -144,6 +146,8 @@ final class ReplyToCustomer
 ```
 
 A WhatsApp customer who shared no phone number arrives with `data['from']` set to `null`, a `data['user_id']` such as `KZ.13491208655302741918` and maybe a `data['username']`, so answer to the `user_id` as above.
+
+A message from Instagram can answer a story, so `data['reply_to']` is `['type' => 'story', 'id' => ..., 'url' => ...]` or `null`, and `data['edited_at']` is when the customer last edited it, `null` when they never did.
 
 Laravel finds a listener by its `handle(MessageReceived $event)` type. The route answers 200 with an empty body once the listeners that are not queued have run, so add `implements ShouldQueue` to run slow work on a queue. It skips no repeats: Airbox sends an event again after a failure or a timeout, with the same `id`, so skip an id you have handled.
 
