@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Airbox\Laravel;
 
+use Airbox\AirboxAccount as AccountClient;
 use Airbox\Client;
 use Airbox\Laravel\Http\Controllers\WebhookController;
 use Airbox\Laravel\Http\Middleware\VerifyWebhookSignature;
@@ -15,6 +16,7 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * Makes one Airbox client from `config/airbox.php`, read from `.env`, for the app to resolve or reach by the facade.
+ * The account client is made the same way from `airbox.account_key`, and throws when it is resolved with no key set.
  * It also registers the webhook route and the `airbox` notification channel.
  */
 final class AirboxServiceProvider extends ServiceProvider
@@ -29,6 +31,13 @@ final class AirboxServiceProvider extends ServiceProvider
         ));
 
         $this->app->singleton(Airbox::class, fn (Application $app): Airbox => new Airbox($app->make(Client::class)));
+
+        $this->app->singleton(AccountClient::class, fn (Application $app): AccountClient => new AccountClient(
+            (string) $app['config']->get('airbox.account_key'),
+            $app['config']->get('airbox.base_url') ?: null,
+        ));
+
+        $this->app->singleton(AirboxAccount::class, fn (Application $app): AirboxAccount => new AirboxAccount($app->make(AccountClient::class)));
     }
 
     public function boot(): void

@@ -6,11 +6,13 @@ namespace Airbox\Laravel;
 
 use Airbox\Channels;
 use Airbox\Client;
+use Airbox\ConnectLink;
 use Airbox\Contacts;
 use Airbox\Media;
 use Airbox\Messages;
 use Airbox\Templates;
 use Airbox\Test;
+use Airbox\Workspace;
 
 /**
  * What the facade reaches: the client's resources as methods, `Airbox::messages()->sendText([...])`.
@@ -68,6 +70,22 @@ final class Airbox
     public function test(): Test
     {
         return $this->client->test;
+    }
+
+    /**
+     * Connect link: the page where a client connects its WhatsApp number and Instagram account. A live key only.
+     */
+    public function connectLink(): ConnectLink
+    {
+        return $this->client->connectLink;
+    }
+
+    /**
+     * Workspace: the workspace this key belongs to, and what is left to go live.
+     */
+    public function workspace(): Workspace
+    {
+        return $this->client->workspace;
     }
 
     /**

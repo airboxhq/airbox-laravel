@@ -4,7 +4,7 @@ Send WhatsApp and Instagram messages with [Airbox](https://airboxhq.dev) from La
 
 The [docs](https://airboxhq.dev/docs) cover the API, [this SDK's page](https://airboxhq.dev/docs/sdks/laravel) shows every call in it with its endpoint, and [llms-full.txt](https://airboxhq.dev/llms-full.txt) gives a coding agent the whole API in one file.
 
-Version 0.10.0 covers the whole API: messages, templates, media, contacts, channels and the test endpoint. It also receives webhooks as Laravel events, each saying test or live and carrying its id, and sends through a notification channel. A WhatsApp customer who shares no phone number is reached by their `user_id`, and a reaction, an edit and a reply to a story each come as their own event or field. It builds on the PHP SDK 0.9, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
+Version 0.11.0 covers the whole API: messages, templates, media, contacts, channels, connect links, the workspace, the account key and the test endpoint. It also receives webhooks as Laravel events, each saying test or live and carrying its id, and sends through a notification channel. A WhatsApp customer who shares no phone number is reached by their `user_id`, and a reaction, an edit and a reply to a story each come as their own event or field. It builds on the PHP SDK 0.10, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
 
 ## Install
 
@@ -91,6 +91,69 @@ Record consent only when the customer really gave it.
 ```php
 $channels = Airbox::channels()->list();
 ```
+
+## Workspace
+
+```php
+$workspace = Airbox::workspace()->get();
+
+foreach ($workspace['to_go_live'] as $step) {
+    echo $step['step'], ': ', $step['done'] ? 'done' : 'open', PHP_EOL;
+}
+```
+
+`get` answers `workspace` (`id` and `name`), `claim_by`, `live` and `to_go_live`, the steps left to go live.
+
+## Connect link
+
+One page where your client connects its WhatsApp number and Instagram account, and signs in at Meta, never at Airbox.
+
+```php
+$link = Airbox::connectLink()->create([
+    'language' => 'en',
+    'phone' => ['display_name' => 'Takhet', 'category' => 'RETAIL', 'description' => 'Home goods'],
+], ['idempotency_key' => 'client-1042']);
+
+echo $link['url'], ' until ', $link['expires_at'], PHP_EOL;
+
+$link = Airbox::connectLink()->get();
+print_r($link['connected_channels']);
+
+Airbox::connectLink()->revoke();
+```
+
+`create` takes the body of `POST /v1/connect_link` and replaces the open link. It needs a live key, a test key gets the `live_key_required` error. The link works for 7 days, once for each channel, and `channel.updated` arrives as a `ChannelUpdated` event when a channel connects. The same `idempotency_key` with the same body within 24 hours returns the first link. `revoke` answers with nothing.
+
+## Account key
+
+An account key (`abx_acct_`) works on the account's workspaces instead of on one workspace. Put it in `.env` next to the key:
+
+```dotenv
+AIRBOX_ACCOUNT_KEY=abx_acct_your-key
+```
+
+The `AirboxAccount` facade reaches it:
+
+```php
+use Airbox\Laravel\Facades\AirboxAccount;
+
+$info = AirboxAccount::get();
+
+$workspace = AirboxAccount::workspaces()->create('Takhet', ['idempotency_key' => 'client-1042']);
+$liveKey = $workspace['keys']['live']['key'];
+$testKey = $workspace['keys']['test']['key'];
+
+$workspaces = AirboxAccount::workspaces()->list();
+$detail = AirboxAccount::workspaces()->get($workspace['id']);
+
+$link = AirboxAccount::connectLink()->create($workspace['id'], ['language' => 'en']);
+AirboxAccount::connectLink()->get($workspace['id']);
+AirboxAccount::connectLink()->revoke($workspace['id']);
+```
+
+`workspaces()->create` answers with `keys`, a `live` and a `test` key, and only once. The keys are absent from an idempotent replay of the same call, so save them from the first answer. The account client is bound in the container as `Airbox\AirboxAccount`. It is made when first used, and with no `AIRBOX_ACCOUNT_KEY` set it throws `An account key is required.`, so an app that never uses it needs no account key. The account client refuses a workspace key and the workspace client refuses an account key, each with a message that names the right one.
+
+A call made with the wrong kind of key gets a 403 with the code `account_key_required` or `workspace_key_required`, readable as `$e->errorCode` on the `Airbox\AirboxException`.
 
 ## Test
 
@@ -220,7 +283,7 @@ Without an `idempotencyKey`, the notification's id is the key, so a queued notif
 ## Configuration
 
 `php artisan vendor:publish --tag=airbox-config` copies `config/airbox.php`, which reads `AIRBOX_API_KEY` (or
-the older `WHATSAPP_API_KEY`), `AIRBOX_BASE_URL`, `AIRBOX_WEBHOOK_SECRET` and `AIRBOX_WEBHOOK_PATH`.
+the older `WHATSAPP_API_KEY`), `AIRBOX_ACCOUNT_KEY`, `AIRBOX_BASE_URL`, `AIRBOX_WEBHOOK_SECRET` and `AIRBOX_WEBHOOK_PATH`.
 
 ## Errors
 

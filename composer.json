@@ -19,7 +19,7 @@
     },
     "require": {
         "php": "^8.2",
-        "airboxhq/airbox-php": "^0.9.0",
+        "airboxhq/airbox-php": "^0.10.0",
         "illuminate/support": "^11.0|^12.0|^13.0"
     },
     "autoload": {
@@ -33,7 +33,8 @@
                 "Airbox\\Laravel\\AirboxServiceProvider"
             ],
             "aliases": {
-                "Airbox": "Airbox\\Laravel\\Facades\\Airbox"
+                "Airbox": "Airbox\\Laravel\\Facades\\Airbox",
+                "AirboxAccount": "Airbox\\Laravel\\Facades\\AirboxAccount"
             }
         }
     },

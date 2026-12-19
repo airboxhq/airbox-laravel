@@ -6,11 +6,13 @@ namespace Airbox\Laravel\Facades;
 
 use Airbox\Channels;
 use Airbox\Client;
+use Airbox\ConnectLink;
 use Airbox\Contacts;
 use Airbox\Media;
 use Airbox\Messages;
 use Airbox\Templates;
 use Airbox\Test;
+use Airbox\Workspace;
 use Illuminate\Support\Facades\Facade;
 
 /**
@@ -20,6 +22,8 @@ use Illuminate\Support\Facades\Facade;
  * @method static Contacts contacts() `list`, `get`, `listMessages`, `grantConsent`, `withdrawConsent`
  * @method static Channels channels() `list`
  * @method static Test test() `inbound`
+ * @method static ConnectLink connectLink() `create`, `get`, `revoke`
+ * @method static Workspace workspace() `get`
  * @method static Client client()
  *
  * @see \Airbox\Laravel\Airbox
