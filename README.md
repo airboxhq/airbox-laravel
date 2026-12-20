@@ -6,6 +6,8 @@ The [docs](https://airboxhq.dev/docs) cover the API, [this SDK's page](https://a
 
 Version 0.12.0 covers the whole API: messages, templates, media, contacts, channels, connect links, the workspace, the account key and the test endpoint. It also receives webhooks as Laravel events, each saying test or live and carrying its id, and sends through a notification channel. A WhatsApp customer who shares no phone number is reached by their `user_id`, and a reaction, an edit and a reply to a story each come as their own event or field. It builds on the PHP SDK 0.11, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
 
+Start with the [quickstart](https://airboxhq.dev/docs/quickstart), test it on the simulator with [test mode](https://airboxhq.dev/docs/test-mode), and read [going live](https://airboxhq.dev/docs/going-live) before a client sends real messages.
+
 ## Install
 
 ```bash
@@ -32,6 +34,8 @@ A test key sends to the simulator, so you can try every call before connecting a
 
 ## Messages
 
+See [Sending messages](https://airboxhq.dev/docs/sending).
+
 ```php
 $message = Airbox::messages()->sendText(
     ['to' => '+77011234567', 'body' => 'Your order is ready'],
@@ -45,6 +49,8 @@ $status = Airbox::messages()->get($message['id'])['status'];
 
 ## Templates
 
+See [Templates](https://airboxhq.dev/docs/templates).
+
 ```php
 $templates = Airbox::templates()->list();
 
@@ -56,6 +62,8 @@ Airbox::templates()->send('order_ready', [
 ```
 
 ## Media
+
+See [Media](https://airboxhq.dev/docs/media).
 
 ```php
 $media = Airbox::media()->upload(storage_path('app/order.jpg'));
@@ -88,11 +96,15 @@ Record consent only when the customer really gave it.
 
 ## Channels
 
+See [Channels](https://airboxhq.dev/docs/channels).
+
 ```php
 $channels = Airbox::channels()->list();
 ```
 
 ## Workspace
+
+See [Clients and workspaces](https://airboxhq.dev/docs/workspaces).
 
 ```php
 $workspace = Airbox::workspace()->get();
@@ -105,6 +117,8 @@ foreach ($workspace['to_go_live'] as $step) {
 `get` answers `workspace` (`id` and `name`), `claim_by`, `live` and `to_go_live`, the steps left to go live.
 
 ## Connect link
+
+See [Connecting a client](https://airboxhq.dev/docs/connecting).
 
 One page where your client connects its WhatsApp number and Instagram account, and signs in at Meta, never at Airbox.
 
@@ -157,6 +171,8 @@ A call made with the wrong kind of key gets a 403 with the code `account_key_req
 
 ## Test
 
+See [Test mode](https://airboxhq.dev/docs/test-mode).
+
 ```php
 Airbox::test()->inbound([
     'from' => '+77011234567',
@@ -168,6 +184,8 @@ Airbox::test()->inbound([
 Only a test key may call it. A live key gets the `test_key_required` error.
 
 ## Receive webhooks
+
+See [Webhooks](https://airboxhq.dev/docs/webhooks).
 
 The package registers `POST /airbox/webhook`, named `airbox.webhook`. It sits outside the `web` group, so there is no session and no CSRF token. Put the signing secret of your webhook in `.env`:
 
@@ -286,6 +304,8 @@ Without an `idempotencyKey`, the notification's id is the key, so a queued notif
 the older `WHATSAPP_API_KEY`), `AIRBOX_ACCOUNT_KEY`, `AIRBOX_BASE_URL`, `AIRBOX_WEBHOOK_SECRET` and `AIRBOX_WEBHOOK_PATH`.
 
 ## Errors
+
+See [Errors and retries](https://airboxhq.dev/docs/errors-retries).
 
 A refused request throws `Airbox\AirboxException` with the API's own `errorCode`, the HTTP `status` and the `requestId` to quote to support.
 
