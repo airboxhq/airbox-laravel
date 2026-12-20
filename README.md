@@ -4,7 +4,7 @@ Send WhatsApp and Instagram messages with [Airbox](https://airboxhq.dev) from La
 
 The [docs](https://airboxhq.dev/docs) cover the API, [this SDK's page](https://airboxhq.dev/docs/sdks/laravel) shows every call in it with its endpoint, and [llms-full.txt](https://airboxhq.dev/llms-full.txt) gives a coding agent the whole API in one file.
 
-Version 0.11.0 covers the whole API: messages, templates, media, contacts, channels, connect links, the workspace, the account key and the test endpoint. It also receives webhooks as Laravel events, each saying test or live and carrying its id, and sends through a notification channel. A WhatsApp customer who shares no phone number is reached by their `user_id`, and a reaction, an edit and a reply to a story each come as their own event or field. It builds on the PHP SDK 0.10, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
+Version 0.12.0 covers the whole API: messages, templates, media, contacts, channels, connect links, the workspace, the account key and the test endpoint. It also receives webhooks as Laravel events, each saying test or live and carrying its id, and sends through a notification channel. A WhatsApp customer who shares no phone number is reached by their `user_id`, and a reaction, an edit and a reply to a story each come as their own event or field. It builds on the PHP SDK 0.11, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
 
 ## Install
 
@@ -132,7 +132,7 @@ An account key (`abx_acct_`) works on the account's workspaces instead of on one
 AIRBOX_ACCOUNT_KEY=abx_acct_your-key
 ```
 
-The `AirboxAccount` facade reaches it:
+The `AirboxAccount` facade reaches it. While the wallet is on, `get()` also returns `balance`: `amount` in the currency's minor units, and `currency`, such as `KZT`. Without the wallet the key is absent.
 
 ```php
 use Airbox\Laravel\Facades\AirboxAccount;
