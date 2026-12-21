@@ -4,7 +4,7 @@ Send WhatsApp and Instagram messages with [Airbox](https://airboxhq.dev) from La
 
 The [docs](https://airboxhq.dev/docs) cover the API, [this SDK's page](https://airboxhq.dev/docs/sdks/laravel) shows every call in it with its endpoint, and [llms-full.txt](https://airboxhq.dev/llms-full.txt) gives a coding agent the whole API in one file.
 
-Version 0.12.0 covers the whole API: messages, templates, media, contacts, channels, connect links, the workspace, the account key and the test endpoint. It also receives webhooks as Laravel events, each saying test or live and carrying its id, and sends through a notification channel. A WhatsApp customer who shares no phone number is reached by their `user_id`, and a reaction, an edit and a reply to a story each come as their own event or field. It builds on the PHP SDK 0.11, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
+Version 0.13.0 covers the whole API: messages, templates, media, contacts, channels, connect links, the workspace, the account key and the test endpoint. It also receives webhooks as Laravel events, each saying test or live and carrying its id, and sends through a notification channel. A WhatsApp customer who shares no phone number is reached by their `user_id`, and a reaction, an edit and a reply to a story each come as their own event or field. It builds on the PHP SDK 0.12, which calls `https://api.airboxhq.dev/v1` unless `AIRBOX_BASE_URL` says otherwise.
 
 Start with the [quickstart](https://airboxhq.dev/docs/quickstart), test it on the simulator with [test mode](https://airboxhq.dev/docs/test-mode), and read [going live](https://airboxhq.dev/docs/going-live) before a client sends real messages.
 
@@ -97,6 +97,8 @@ Record consent only when the customer really gave it.
 ## Channels
 
 See [Channels](https://airboxhq.dev/docs/channels).
+
+On a WhatsApp number, `health.free_replies` holds the month's free replies: `used`, `limit`, `month`, `runs_out_on` and `as_of`. It is `null` until Meta has sent the month's figures.
 
 ```php
 $channels = Airbox::channels()->list();
